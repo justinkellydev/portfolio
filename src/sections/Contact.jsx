@@ -1,66 +1,52 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import FadeIn from '../components/FadeIn'
+import SectionHeader from '../components/SectionHeader'
+import { SITE } from '../data'
 
 export default function Contact() {
-  const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState('idle') // idle | copied | error
+  const timer = useRef()
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText('justinkellydev@gmail.com')
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE.email)
+      setStatus('copied')
+    } catch {
+      setStatus('error')
+    }
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setStatus('idle'), 2500)
   }
 
+  const statusText = { idle: 'Copy', copied: 'Copied!', error: 'Copy failed' }[status]
+
   return (
-    <section id="contact" style={{
-      padding: 'clamp(4rem, 10vw, 8rem) clamp(1.5rem, 5vw, 6rem)',
-      borderBottom: '1px solid rgba(255,255,255,0.06)',
-    }}>
-      <FadeIn>
-        <p style={{ fontSize: '11px', letterSpacing: '0.18em', color: '#a3e635', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
-          04 / Contact
+    <section id="contact" className="section" aria-labelledby="contact-title">
+      <SectionHeader
+        index="04"
+        eyebrow="Contact"
+        title="Let's Talk"
+        id="contact-title"
+        intro="Open to interesting problems, freelance work, and full-time roles."
+      />
+      <FadeIn delay={0.1} className="contact">
+        <button type="button" className="contact__copy" onClick={handleCopy}>
+          <span className="contact__email">{SITE.email}</span>
+          <span className={`contact__status${status === 'copied' ? ' contact__status--ok' : ''}`} aria-hidden="true">
+            {statusText}
+          </span>
+          <span className="sr-only">Copy email address</span>
+        </button>
+        <p className="sr-only" role="status" aria-live="polite">
+          {status === 'copied' ? 'Email address copied to clipboard' : status === 'error' ? 'Could not copy email address' : ''}
         </p>
-        <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', fontWeight: 500, color: '#fafafa', margin: '0 0 3rem', fontFamily: "'DM Serif Display', Georgia, serif" }}>
-          Let's Talk
-        </h2>
-      </FadeIn>
-      <FadeIn delay={0.1}>
-        <div style={{ maxWidth: '560px' }}>
-          <p style={{ fontSize: '14px', color: '#737373', lineHeight: 1.8, marginBottom: '2rem' }}>
-            Open to interesting problems, freelance work, and full-time roles.
-          </p>
-          <div
-            onClick={handleCopy}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '1rem',
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              padding: '1.25rem 1.5rem', marginBottom: '2rem', cursor: 'pointer',
-              transition: 'border-color 0.2s',
-            }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = 'rgba(163,230,53,0.3)'}
-            onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'}
-          >
-            <span style={{ fontSize: '16px', color: '#e5e5e5', flex: 1, fontFamily: 'inherit' }}>
-              justinkellydev@gmail.com
-            </span>
-            <span style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', color: copied ? '#a3e635' : '#525252', transition: 'color 0.3s' }}>
-              {copied ? 'Copied!' : 'Copy'}
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: '1.5rem' }}>
-            {[['GitHub', 'https://github.com/justinkellydev'], ['LinkedIn', 'https://linkedin.com/in/justinkellydev'], ['Email', 'mailto:justinkellydev@gmail.com']].map(([label, href]) => (
-              <a
-                key={label}
-                href={href}
-                style={{ fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#737373', textDecoration: 'none', transition: 'color 0.2s' }}
-                onMouseEnter={e => e.target.style.color = '#a3e635'}
-                onMouseLeave={e => e.target.style.color = '#737373'}
-              >
-                {label} ↗
-              </a>
-            ))}
-          </div>
-        </div>
+        <ul className="contact__links">
+          <li><a className="text-link" href={`mailto:${SITE.email}`}>Email</a></li>
+          <li><a className="text-link" href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>
+          <li><a className="text-link" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+        </ul>
       </FadeIn>
     </section>
   )

@@ -1,19 +1,15 @@
 import { useInView } from '../hooks/useInView'
 
-export default function FadeIn({ children, delay = 0, style = {} }) {
+export default function FadeIn({ children, delay = 0, as: Tag = 'div', className = '' }) {
   const [ref, inView] = useInView()
 
   return (
-    <div
+    <Tag
       ref={ref}
-      style={{
-        opacity: inView ? 1 : 0,
-        transform: inView ? 'translateY(0)' : 'translateY(24px)',
-        transition: `opacity 0.6s ease ${delay}s, transform 0.6s ease ${delay}s`,
-        ...style,
-      }}
+      className={`reveal${inView ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}
+      style={delay ? { transitionDelay: `${delay}s` } : undefined}
     >
       {children}
-    </div>
+    </Tag>
   )
 }

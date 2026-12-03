@@ -5,13 +5,18 @@ export function useInView(threshold = 0.15) {
   const [inView, setInView] = useState(false)
 
   useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (!('IntersectionObserver' in window)) { setInView(true); return }
     const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setInView(true) },
+      ([entry]) => {
+        if (entry.isIntersecting) { setInView(true); obs.disconnect() }
+      },
       { threshold }
     )
-    if (ref.current) obs.observe(ref.current)
+    obs.observe(el)
     return () => obs.disconnect()
-  }, [])
+  }, [threshold])
 
   return [ref, inView]
 }
